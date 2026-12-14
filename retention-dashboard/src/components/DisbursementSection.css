@@ -1,0 +1,90 @@
+.disb-wrap { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.disb-donut { flex: 0 0 220px; }
+.disb-cards { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 260px; }
+.kpi-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 22px 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  border-top: 3.5px solid #94a3b8;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.kpi-card--full { grid-column: 1 / -1; }
+.kpi-card--clickable { cursor: pointer; }
+.kpi-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+.kpi-value { font-size: 26px; font-weight: 800; color: #0f172a; line-height: 1.1; }
+.kpi-subtitle { font-size: 12px; font-weight: 600; margin-top: 4px; }
+.kpi-hint { font-size: 10px; font-weight: 600; margin-top: 6px; color: var(--text-secondary); opacity: 0.8; }
+.kpi-hint--busy { color: #d97706; opacity: 1; }
+.donut-legend { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; width: fit-content; margin: 14px auto 0; }
+.donut-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #475569; font-weight: 600; }
+.donut-legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+/* ── "Not Part of Preapproved" split — small popup, not full-screen ── */
+.np-modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,0.45); z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+}
+.np-modal-box {
+  background: var(--bg-card, #fff); border-radius: 16px; padding: 24px;
+  width: 90vw; max-width: 420px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2); position: relative;
+}
+.np-modal-close {
+  position: absolute; top: 14px; right: 18px;
+  font-size: 20px; cursor: pointer; color: var(--text-secondary);
+  border: none; background: none; line-height: 1;
+}
+.np-modal-close:hover { color: #0f172a; }
+.np-modal-title { font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color, #e2e8f0); }
+.np-modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.np-modal-card { padding: 14px; border-radius: 12px; text-align: center; }
+.np-modal-card--blue   { background: #eff6ff; border: 1px solid #bfdbfe; }
+.np-modal-card--purple { background: #f5f3ff; border: 1px solid #ddd6fe; }
+.np-modal-card--blue   .np-modal-label { color: #1d4ed8; }
+.np-modal-card--blue   .np-modal-value { color: #1e40af; }
+.np-modal-card--purple .np-modal-label { color: #6d28d9; }
+.np-modal-card--purple .np-modal-value { color: #5b21b6; }
+.np-modal-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+.np-modal-value { font-size: 24px; font-weight: 800; margin: 4px 0; }
+.np-modal-note  { font-size: 11px; color: var(--text-secondary); }
+.np-modal-total {
+  margin-top: 12px; padding: 10px 12px; background: rgba(148,163,184,0.1);
+  border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0);
+  display: flex; justify-content: space-between; align-items: center;
+  color: var(--text-secondary); font-weight: 600; font-size: 12px;
+}
+.np-modal-download-btn {
+  margin-top: 14px; width: 100%; padding: 9px 0;
+  font-size: 12px; font-weight: 700;
+  background: #0f172a; color: #fff; border: none;
+  border-radius: 8px; cursor: pointer;
+}
+.np-modal-download-btn:hover     { background: #1e293b; }
+.np-modal-download-btn:disabled  { background: #94a3b8; cursor: not-allowed; }
+.np-modal-download-hint { margin-top: 6px; text-align: center; font-size: 11px; color: var(--text-secondary); }
+
+/* ── Tablet (≤ 900px) ── */
+@media (max-width: 900px) {
+  .disb-donut { flex: 0 0 180px; }
+  .kpi-value { font-size: 22px; }
+}
+
+/* ── Mobile (≤ 640px) ── */
+@media (max-width: 640px) {
+  .disb-wrap { gap: 16px; }
+  .disb-donut { flex: 0 0 100%; }
+  .disb-cards { min-width: unset; grid-template-columns: 1fr 1fr; }
+  .kpi-card { padding: 12px 10px; }
+  .kpi-value { font-size: 20px; }
+  .kpi-label { font-size: 11px; }
+}
+
+/* ── Small mobile (≤ 380px) ── */
+@media (max-width: 380px) {
+  .disb-cards { grid-template-columns: 1fr; }
+}

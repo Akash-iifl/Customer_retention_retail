@@ -1,0 +1,27 @@
+# -- Web framework & API server ----------------------------------------------
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+pydantic>=2.7.0
+
+# -- Authentication & security -----------------------------------------------
+python-jose[cryptography]>=3.3.0
+python3-saml>=1.15.0
+python-dotenv>=1.0.0
+
+# -- Data processing ----------------------------------------------------------
+pandas>=2.2.0
+numpy>=1.26.0
+polars>=1.0.0
+openpyxl>=3.1.0
+
+# -- Database & caching -------------------------------------------------------
+SQLAlchemy>=2.0.0
+pyodbc>=5.0.0
+redis>=5.0.0
+
+# -- Background tasks (Celery Beat runs the 15-minute retail refresh) ---------
+celery>=5.3.0
+
+# -- Python 3.10 backwards compatibility --------------------------------------
+tomli>=2.0.1; python_version < "3.11"

@@ -1,0 +1,117 @@
+/* Full-width dark navy bar: brand centred, status + actions on the right. */
+.dashboard-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 24px;
+  background: linear-gradient(90deg, #111827 0%, #1b2537 50%, #111827 100%);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+}
+.header-side { min-width: 0; }
+
+.header-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+}
+.header-logo {
+  width: 40px;
+  height: 40px;
+  background: #ffffff;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 3px;
+}
+.header-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+.header-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #ffffff;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.header-lob-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--brand);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.header-asof {
+  font-size: 11px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.date-badge {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #1e3a8a;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  padding: 7px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.date-badge-icon { font-size: 12px; }
+
+.header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s;
+}
+.header-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+.header-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.header-btn--ok { border-color: rgba(34, 197, 94, 0.5); color: #86efac; background: rgba(34, 197, 94, 0.12); }
+.header-btn--admin { border-color: rgba(147, 197, 253, 0.6); color: #bfdbfe; }
+.header-btn--danger {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+.header-btn--danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.22); }
+
+/* ── Tablet (≤ 1100px): actions drop below the brand ── */
+@media (max-width: 1100px) {
+  .dashboard-header { grid-template-columns: 1fr; padding: 10px 16px; }
+  .header-side:first-child { display: none; }
+  .header-actions { justify-content: center; flex-wrap: wrap; }
+  .header-title { font-size: 22px; }
+}
+
+/* ── Mobile (≤ 600px) ── */
+@media (max-width: 600px) {
+  .header-title { font-size: 18px; }
+  .header-logo { width: 32px; height: 32px; }
+  .header-asof { display: none; }
+  .date-badge, .header-btn { font-size: 12px; padding: 6px 10px; }
+}

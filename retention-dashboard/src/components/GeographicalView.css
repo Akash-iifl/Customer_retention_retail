@@ -1,0 +1,224 @@
+/* ── GeographicalView.css ──────────────────────────────────────────── */
+
+.geo-empty {
+  padding: 40px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 18px;
+}
+
+.geo-wrap {
+  width: 100%;
+}
+
+/* ── Summary pills ────────────────────────────────────────────────── */
+.geo-pills {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.geo-pill {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.geo-pill--total  { background: #f1f5f9; color: #334155; }
+
+/* ── Layout: map + panel ──────────────────────────────────────────── */
+.geo-layout {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.geo-map-container {
+  flex: 0 0 50%;
+  min-width: 320px;
+  position: relative;
+}
+
+.geo-map-svg {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.geo-state-group {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.geo-state-empty {
+  cursor: not-allowed;
+}
+.geo-state-group:not(.geo-state-empty):hover .geo-state-path {
+  filter: brightness(0.85);
+  stroke: #1e40af;
+  stroke-width: 0.3;
+}
+.geo-state-path {
+  transition: fill 0.2s, stroke 0.15s;
+}
+.geo-state-label {
+  fill: #334155;
+  pointer-events: none;
+  font-weight: 700;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+/* ── Legend ────────────────────────────────────────────────────────── */
+.geo-legend {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #475569;
+}
+.geo-legend-title {
+  font-weight: 700;
+  font-size: 12px;
+  color: #1e293b;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.geo-heatmap-scale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.geo-scale-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+.geo-scale-gradient {
+  flex: 1;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(to right, #ef4444, #f97316, #eab308, #22c55e);
+}
+
+/* ── State list / drill-down panel ────────────────────────────────── */
+.geo-state-list {
+  flex: 1;
+  min-width: 0;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  padding: 16px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+.geo-state-list-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+/* All-states rows */
+.geo-all-states {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.geo-state-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.geo-state-row:hover {
+  background: #f1f5f9;
+}
+.geo-state-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #1e293b;
+}
+.geo-state-badges {
+  display: flex;
+  gap: 6px;
+}
+.geo-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Branch drill-down */
+.geo-back-btn {
+  background: none;
+  border: none;
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 0 12px;
+  display: block;
+}
+.geo-back-btn:hover { text-decoration: underline; }
+
+.geo-branch-header {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(4, 1fr) 1fr;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #f1f5f9;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.geo-branch-list {
+  animation: geoSlideIn 0.25s ease-out;
+}
+@keyframes geoSlideIn {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.geo-branch-row {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(4, 1fr) 1fr;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  margin-bottom: 3px;
+  font-size: 13px;
+  transition: filter 0.12s;
+}
+.geo-branch-row:hover {
+  filter: brightness(0.96);
+}
+.geo-branch-id {
+  font-weight: 700;
+  color: #0f172a;
+}
+.geo-branch-metric {
+  font-weight: 600;
+  color: #334155;
+  text-align: center;
+}
+.geo-branch-status {
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+}

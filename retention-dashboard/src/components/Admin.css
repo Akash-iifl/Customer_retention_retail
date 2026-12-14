@@ -1,0 +1,107 @@
+/* Admin sign-in dialog and the Data Upload tab. */
+.admin-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 500;
+}
+.admin-dialog {
+  width: 360px;
+  max-width: 100%;
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.admin-title { font-size: 18px; font-weight: 700; color: #0f172a; }
+.admin-sub { font-size: 13px; color: var(--text-secondary); }
+.admin-input {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+}
+.admin-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.admin-btn {
+  background: var(--brand);
+  color: #fff;
+  border: 1px solid var(--brand);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.admin-btn.secondary { background: #fff; color: #334155; border-color: var(--border); }
+.admin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.admin-alert { font-size: 13px; border-radius: 8px; padding: 10px 14px; border: 1px solid; }
+.admin-alert ul { margin: 0; padding-left: 18px; }
+.admin-alert.bad  { background: #fce8e6; color: #b3261e; border-color: #f3c0bb; }
+.admin-alert.warn { background: #fff7e6; color: #8a5a00; border-color: #f5d9a0; }
+.admin-alert.good { background: #e6f4ea; color: #1e7f45; border-color: #b7e0c4; }
+.admin-alert.info { background: #eef4ff; color: #1d4ed8; border-color: #c7d7fb; }
+
+.upload-page { display: flex; flex-direction: column; gap: 14px; max-width: 960px; margin: 0 auto; }
+.upload-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.upload-card-head,
+.upload-pending-head,
+.upload-publish {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.upload-name { font-size: 15px; font-weight: 700; color: #0f172a; }
+.upload-meta { font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.upload-meta summary { cursor: pointer; }
+.upload-progress { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #334155; }
+.upload-bar { height: 6px; background: #f1f5f9; border-radius: 3px; overflow: hidden; }
+.upload-bar div { height: 100%; background: var(--brand); transition: width 0.2s; }
+.upload-rejected { font-size: 13px; font-weight: 600; color: #b3261e; }
+.upload-pending {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: #14532d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.upload-publish {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-size: 14px;
+}
+.upload-rollover {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #334155;
+  max-width: 560px;
+}

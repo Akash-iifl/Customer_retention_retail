@@ -1,0 +1,15 @@
+# Allow-list: the Dockerfile only COPYs a handful of files, so send only
+# those to the build context instead of the whole repo (data files, venvs,
+# node_modules, logs). Add a line here if the Dockerfile COPYs something new.
+*
+!requirements.txt
+!main.py
+!auth.py
+!middleware.py
+!SQL_connect_customer_retention (1).py
+!core/
+!services/
+!routes/
+!tasks/
+**/__pycache__/
+**/*.pyc

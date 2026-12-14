@@ -1,0 +1,52 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* Thin scrollbar globally */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+* { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+  background: #f1f4f8;
+  color: #0f172a;
+  min-height: 100vh;
+  font-size: 18px;
+  -webkit-font-smoothing: antialiased;
+}
+:root {
+  --border: #e2e8f0;
+  --bg-card: #ffffff;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.05);
+
+  --text-primary:   #0f172a;
+  --text-secondary: #64748b;
+  --text-muted:     #94a3b8;
+  --text-body:      #334155;
+
+  --fs-xs:     11px;
+  --fs-sm:     12px;
+  --fs-base:   13px;
+  --fs-md:     14px;
+  --fs-lg:     16px;
+  --fs-xl:     18px;
+  --fs-2xl:    22px;
+  --fs-kpi:    24px;
+  --fs-kpi-lg: 32px;
+
+  /* Accent — Retail dashboard blue (was IIFL Samasta orange #E8722B) */
+  --brand: #2f6fb5;
+  --brand-dark: #245a96;
+  --brand-darker: #1b4475;
+  --brand-light: #dbe8f6;
+  --brand-tint: rgba(47, 111, 181, 0.10);
+
+  /* Decision-tree / KPI semantic colours */
+  --c-navy:     #0f172a;
+  --c-active:   #2f6fb5;
+  --c-inactive: #c8102e;
+  --c-np:       #b7791f;
+  --c-muted:    #475569;
+}

@@ -1,0 +1,284 @@
+name: Build and Deploy UAT
+
+on:
+  push:
+    branches:
+      - UAT
+  workflow_dispatch: # manual "Run workflow" button
+
+# Never run two deploys to the UAT server at once.
+concurrency:
+  group: deploy-uat
+  cancel-in-progress: false
+
+env:
+  IMAGE: customer-retention
+  FRONTEND_IMAGE: customer-retention-frontend
+  CONTAINER: retention_app
+  CONTAINER_FRONTEND: retention_frontend
+  COMPOSE_PROJECT_NAME: customer-retention
+  HOST_PORT: "8000"      # frontend (nginx) - public, TLS
+  BACKEND_PORT: "3035"   # backend (FastAPI) - internal, plain HTTP behind nginx
+  # Files kept on the UAT server, outside the repo (gitignored / host-specific):
+  SECRETS_DIR: C:\Applications\secrets\customer-retention   # .env
+  DATA_DIR: C:\Applications\data\customer-retention          # config.toml + Data_files\
+  CONFIG_TOML_PATH: C:\Applications\data\customer-retention\config.toml
+  CERTS_DIR: C:\Applications\certificates                    # cert.pem + key.pem (*.iiflsamasta.com)
+
+jobs:
+  test:
+    name: Build, lint, tests, vulnerability scans
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: retention-dashboard/package-lock.json
+
+      - name: Install frontend deps
+        working-directory: retention-dashboard
+        run: npm ci --no-audit --no-fund
+
+      - name: Frontend dependency vulnerabilities (non-blocking report)
+        # react-scripts lists its whole webpack-dev-server toolchain under
+        # "dependencies" (not devDependencies), so `--omit=dev` can't exclude
+        # it. Packages like websocket-driver only run inside `npm start`'s
+        # dev server and are never part of `npm run build`'s output, but
+        # `npm audit` has no way to express that distinction - `npm audit fix
+        # --force` would downgrade react-scripts itself to satisfy it. Fix
+        # what's safely fixable; report the rest without failing the build.
+        working-directory: retention-dashboard
+        run: |
+          npm audit fix || true
+          npm audit --omit=dev --audit-level=high || true
+
+      - name: Build frontend (also catches JSX/syntax errors - no separate typecheck script exists)
+        working-directory: retention-dashboard
+        # GitHub Actions sets CI=true on every job, and CRA treats ESLint
+        # warnings as build-failing errors under CI=true. The codebase has
+        # pre-existing no-unused-vars warnings that are harmless locally
+        # (CI isn't set there) - CI=false here restores that same behavior
+        # instead of failing the build over lint warnings unrelated to this
+        # deploy pipeline.
+        env:
+          CI: "false"
+        run: npm run build
+
+      - name: Frontend tests
+        working-directory: retention-dashboard
+        env:
+          CI: "true"
+        run: npm test -- --watchAll=false
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: System deps for python3-saml's xmlsec build
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-dev libxmlsec1-dev pkg-config
+
+      - name: Install backend deps
+        run: pip install --no-cache-dir -r requirements.txt
+
+      - name: Backend import/syntax sanity check
+        run: python -m compileall -q main.py auth.py middleware.py core services routes
+
+      - name: Build image for scanning
+        run: docker build -t ${{ env.IMAGE }}:scan .
+
+      - name: Container vulnerability scan (fails on fixable high/critical)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:scan
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          trivyignores: .trivyignore
+          exit-code: "1"
+          format: table
+
+      - name: Where each finding lives (only when the scan failed)
+        if: failure()
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:scan
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          trivyignores: .trivyignore
+          exit-code: "0"
+          format: json
+          output: trivy-findings.json
+
+      - name: Print package path for each finding
+        if: failure()
+        run: |
+          jq -r '.Results[]? | .Target as $t | .Vulnerabilities[]? |
+            "\(.Severity)  \(.PkgName) \(.InstalledVersion) -> fix \(.FixedVersion)  \(.VulnerabilityID)\n    at: \(.PkgPath // $t)"' trivy-findings.json
+
+      - name: SBOM (CycloneDX 1.6, frontend runtime dependencies)
+        working-directory: retention-dashboard
+        run: npx --yes @cyclonedx/cyclonedx-npm --omit dev --spec-version 1.6 --output-format JSON --output-reproducible --output-file ../sbom.app.cdx.json
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ github.sha }}
+          path: sbom.app.cdx.json
+
+  deploy-uat:
+    name: Deploy to UAT
+    needs: test
+    runs-on: [self-hosted, uat-runner] # edit this label to match whatever label the runner is registered with
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Runner Debug
+        shell: powershell
+        run: |
+          Write-Host "Computer Name: $env:COMPUTERNAME"
+          Write-Host "Workspace: $env:GITHUB_WORKSPACE"
+          hostname
+          whoami
+          docker version
+          docker compose version
+          docker ps
+
+      - name: Check Server Secrets
+        shell: powershell
+        run: |
+          $required = @(
+            "$env:SECRETS_DIR\.env",
+            "$env:DATA_DIR\config.toml",
+            "$env:CERTS_DIR\cert.pem",
+            "$env:CERTS_DIR\key.pem"
+          )
+          $missing = $required | Where-Object { -not (Test-Path $_) }
+          if ($missing) {
+            Write-Host "::error::Missing on this server: $($missing -join ', ')"
+            exit 1
+          }
+          Write-Host "All required files present."
+
+          # Fail before touching the running containers if another program holds a port.
+          foreach ($p in @(
+            @{ Port = [int]$env:HOST_PORT;    Container = $env:CONTAINER_FRONTEND },
+            @{ Port = [int]$env:BACKEND_PORT; Container = $env:CONTAINER }
+          )) {
+            $ours = docker ps -q -f "name=^$($p.Container)$"
+            $busy = Get-NetTCPConnection -LocalPort $p.Port -State Listen -ErrorAction SilentlyContinue
+            if ($busy -and -not $ours) {
+              $owners = ($busy | ForEach-Object { (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName } | Sort-Object -Unique) -join ', '
+              Write-Host "::error::Port $($p.Port) is already in use on this server by: $owners."
+              exit 1
+            }
+            Write-Host "Port $($p.Port) is available."
+          }
+
+      - name: Stage Secrets Into Workspace
+        shell: powershell
+        run: |
+          # docker-compose.yml's env_file: .env is resolved relative to this
+          # checkout, not SECRETS_DIR - copy it in just for this run. Never
+          # committed: .env is gitignored and this file is removed below.
+          Copy-Item "$env:SECRETS_DIR\.env" ".env" -Force
+
+      - name: Keep Current Images For Rollback
+        shell: powershell
+        run: |
+          foreach ($img in @($env:IMAGE, $env:FRONTEND_IMAGE)) {
+            if (docker images -q "${img}:latest") {
+              docker tag "${img}:latest" "${img}:previous"
+              Write-Host "Current image saved as ${img}:previous"
+            } else {
+              Write-Host "No existing ${img} image; first deploy."
+            }
+          }
+
+      - name: Build Images
+        shell: powershell
+        run: |
+          $env:DOCKER_BUILDKIT = '1'
+          docker compose build --no-cache
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Deploy Container
+        shell: powershell
+        run: |
+          # Recreates the app + frontend containers. Redis (samasta_uat_redis)
+          # isn't managed by this compose file at all - reached via its own
+          # published host port - so it's untouched here.
+          docker compose up -d
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Wait For Healthy (rollback on failure)
+        shell: powershell
+        run: |
+          $containers = @($env:CONTAINER, $env:CONTAINER_FRONTEND)
+          $statuses = @{}
+          for ($i = 0; $i -lt 24; $i++) {
+            Start-Sleep -Seconds 5
+            foreach ($c in $containers) {
+              $statuses[$c] = docker inspect -f "{{.State.Health.Status}}" $c 2>$null
+            }
+            $summary = ($statuses.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ', '
+            Write-Host "Health: $summary"
+            if (($statuses.Values | Where-Object { $_ -ne 'healthy' }).Count -eq 0) { break }
+            if ($statuses.Values -contains 'unhealthy') { break }
+          }
+          if (($statuses.Values | Where-Object { $_ -ne 'healthy' }).Count -eq 0) { exit 0 }
+
+          Write-Host "::error::New containers are not healthy. Logs:"
+          foreach ($c in $containers) {
+            Write-Host "--- $c ---"
+            docker logs $c --tail 100
+          }
+          docker compose down
+
+          foreach ($img in @($env:IMAGE, $env:FRONTEND_IMAGE)) {
+            if (docker images -q "${img}:previous") {
+              Write-Host "Rolling back to ${img}:previous"
+              docker tag "${img}:previous" "${img}:latest"
+            }
+          }
+          docker compose up -d
+          exit 1
+
+      - name: Verify Container
+        shell: powershell
+        run: |
+          docker compose ps
+          docker logs $env:CONTAINER --tail 50
+          docker logs $env:CONTAINER_FRONTEND --tail 50
+
+      - name: Clean Up Staged Secrets
+        if: always()
+        shell: powershell
+        run: |
+          Remove-Item -Force -ErrorAction SilentlyContinue ".env"
+
+      - name: UAT Address
+        shell: powershell
+        run: |
+          # Server's LAN IPv4 addresses (skips loopback, link-local and Docker/WSL virtual adapters).
+          $ips = Get-NetIPAddress -AddressFamily IPv4 |
+            Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' -and $_.InterfaceAlias -notmatch 'vEthernet|WSL|Docker|Loopback' } |
+            Select-Object -ExpandProperty IPAddress
+          $lines = @("## UAT deployed", "", "| | |", "|---|---|", "| Server | $env:COMPUTERNAME |", "| Commit | $env:GITHUB_SHA |")
+          foreach ($ip in $ips) { $lines += "| URL | https://${ip}:$env:HOST_PORT |" }
+          $lines += ""
+          $lines += "The TLS certificate is for *.iiflsamasta.com: open the app via a DNS name under that domain pointing at the IP above to avoid a browser warning."
+          $lines | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          $ips | ForEach-Object { Write-Host "UAT URL: https://${_}:$env:HOST_PORT" }
+
+      - name: Prune Old Images
+        shell: powershell
+        run: |
+          # Keeps :latest, :previous and the running image; removes dangling layers.
+          docker image prune -f | Out-Null

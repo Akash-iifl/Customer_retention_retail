@@ -1,0 +1,70 @@
+# ==============================================================================
+# Customer Retention Platform - Git Ignore Configuration
+# ==============================================================================
+
+# ── Secrets & Environment Variables ───────────────────────────────────────────
+.env
+.env.*
+*.env
+env
+!.env.example
+*.pem
+*.key
+*.pfx
+*.crt
+Pass.txt
+certs/
+
+# ── Python & Virtual Environments ─────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ── Node & Frontend Builds ───────────────────────────────────────────────────
+node_modules/
+retention-dashboard/node_modules/
+retention-dashboard/build/
+retention-dashboard/.pnp
+retention-dashboard/.pnp.js
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+
+# ── Data Storage & Monthly Files (Never commit large raw data) ────────────────
+manual_data/*
+!manual_data/.gitkeep
+Data_files/*
+!Data_files/.gitkeep
+*.csv
+*.xlsx
+*.xls
+*.parquet
+*.pkl
+*.zip
+*.tar.gz
+
+# ── Caches, Temp Files & Generated Outputs ────────────────────────────────────
+generated/
+uploads/
+logs/
+*.log
+scratch/
+extra_file/
+celerybeat-schedule*
+*.rdb
+
+# ── IDEs & System Files ───────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db

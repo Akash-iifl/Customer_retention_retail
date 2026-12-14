@@ -1,0 +1,159 @@
+# Redis - two modes:
+#   Bundled (PROD, local dev): a Redis container in this stack, on the compose
+#     network. Turn on with the "redis" profile and point the app at it:
+#       PowerShell: $env:COMPOSE_PROFILES="redis"; $env:COMPOSE_REDIS_HOST="redis"
+#                   docker compose up -d --build
+#     deploy-prod.yml sets both variables for every compose command.
+#   Host Redis (UAT): no profile, COMPOSE_REDIS_HOST unset -> the app uses the
+#     Redis already running on the server (host.docker.internal:6379,
+#     samasta_uat_redis on the UAT box).
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"   # container stdout logs otherwise grow without bound
+    max-file: "3"
+
+services:
+
+  # ── FastAPI backend ────────────────────────────────────────────────────────
+  # Reached through the frontend nginx (plain HTTP internally; nginx terminates
+  # TLS at :8000). Published on :3035 for direct debugging only.
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${IMAGE:-customer-retention}:latest
+    container_name: retention_app
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_PORT:-3035}:3035"
+    env_file:
+      - .env
+    environment:
+      # COMPOSE_REDIS_HOST, not REDIS_HOST: compose would otherwise pick up the
+      # app .env's REDIS_HOST=localhost, which points at the container itself.
+      REDIS_HOST: ${COMPOSE_REDIS_HOST:-host.docker.internal}
+      REDIS_PORT: "6379"
+      REDIS_URL: "redis://${COMPOSE_REDIS_HOST:-host.docker.internal}:6379/0"
+      PORT: "3035"
+      SERVER_PORT: "3035"
+      SERVE_HTTPS: "false"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Host-specific, never built into the image. Defaults match the local
+      # layout; the deploy workflows point them at the server's real locations.
+      - ${CONFIG_TOML_PATH:-./config.toml}:/app/config.toml:ro
+      - ${MANUAL_DATA_DIR:-./manual_data}:/app/manual_data
+      - ${DATA_DIR:-./Data_files}:/app/Data_files:ro
+      # Survive redeploys: usage log + app logs, and the pre-built workbook.
+      - app-logs:/app/logs
+      - app-generated:/app/generated
+    depends_on:
+      # Only when the "redis" profile is on; ignored in host-Redis mode (UAT).
+      redis:
+        condition: service_healthy
+        required: false
+    logging: *logging
+
+  # ── Celery Worker (Async exports & background heavy computation) ───────────
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${IMAGE:-customer-retention}:latest
+    container_name: retention_worker
+    restart: unless-stopped
+    command: ["celery", "-A", "core.celery_app.celery_app", "worker", "--concurrency=2", "-l", "info"]
+    env_file:
+      - .env
+    environment:
+      REDIS_HOST: ${COMPOSE_REDIS_HOST:-host.docker.internal}
+      REDIS_PORT: "6379"
+      REDIS_URL: "redis://${COMPOSE_REDIS_HOST:-host.docker.internal}:6379/0"
+      SERVE_HTTPS: "false"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${CONFIG_TOML_PATH:-./config.toml}:/app/config.toml:ro
+      - ${MANUAL_DATA_DIR:-./manual_data}:/app/manual_data
+      - ${DATA_DIR:-./Data_files}:/app/Data_files:ro
+      - app-logs:/app/logs
+      - app-generated:/app/generated
+    depends_on:
+      redis:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      disable: true
+    logging: *logging
+
+  # ── Celery Beat (Periodic scheduler for intraday sync, vendor drops) ───────
+  beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${IMAGE:-customer-retention}:latest
+    container_name: retention_beat
+    restart: unless-stopped
+    command: ["celery", "-A", "core.celery_app.celery_app", "beat", "-s", "/app/generated/celerybeat-schedule", "-l", "info"]
+    env_file:
+      - .env
+    environment:
+      REDIS_HOST: ${COMPOSE_REDIS_HOST:-host.docker.internal}
+      REDIS_PORT: "6379"
+      REDIS_URL: "redis://${COMPOSE_REDIS_HOST:-host.docker.internal}:6379/0"
+      SERVE_HTTPS: "false"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${CONFIG_TOML_PATH:-./config.toml}:/app/config.toml:ro
+      - ${MANUAL_DATA_DIR:-./manual_data}:/app/manual_data
+      - app-logs:/app/logs
+      - app-generated:/app/generated
+    depends_on:
+      redis:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      disable: true
+    logging: *logging
+
+  # ── React dashboard (nginx) ────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./retention-dashboard
+      dockerfile: Dockerfile
+    image: ${FRONTEND_IMAGE:-customer-retention-frontend}:latest
+    container_name: retention_frontend
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    volumes:
+      - ${CERTS_DIR:-./certs}:/etc/nginx/certs:ro
+    depends_on:
+      - app
+    logging: *logging
+
+  # ── Redis ("redis" profile: PROD and local dev) ────────────────────────────
+  # Cache only - everything in it is rebuilt by load_files() on startup, so no
+  # persistence and a hard memory cap. Not published to the host: only the
+  # app reaches it, over the compose network.
+  redis:
+    profiles: ["redis"]
+    image: redis:7-alpine
+    container_name: retention_redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no",
+              "--maxmemory", "512mb", "--maxmemory-policy", "volatile-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging: *logging
+
+volumes:
+  app-logs:
+  app-generated:

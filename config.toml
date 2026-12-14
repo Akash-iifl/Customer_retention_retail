@@ -1,0 +1,9 @@
+[files]
+# Fixed names: the dashboard's admin "Data Upload" tab saves each new file over
+# the path listed here, so these lines do not change from month to month.
+#
+# Retail dashboard (GET /api/retail-base): the pre-approved list, joined live
+# with [PerdixMIS_AutoReports].[Enc].[Daily_Disbursement]. The fallback file is
+# used only if that table can't be reached.
+retail_preapproved = "D:/Retail_Dashboard/Retail_Data/Preapproved.xlsx"
+retail_disbursement_fallback = "D:/Retail_Dashboard/Retail_Data/Daily_Disbursement.xlsx"

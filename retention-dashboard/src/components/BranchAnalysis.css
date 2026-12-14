@@ -1,0 +1,111 @@
+.ba-wrap { padding: 8px 0; }
+.ba-empty { padding: 40px; text-align: center; color: #94a3b8; font-size: 20px; }
+
+/* ── Page header ── */
+.ba-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ba-heading    { font-size: 20px; font-weight: 700; color: #0f172a; }
+.ba-subheading { font-size: 14px; color: #64748b; margin-top: 4px; }
+
+/* ── KPI strip ── */
+.ba-kpi-row  { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.ba-kpi-card {
+  flex: 1 1 120px; background: #fff; border-radius: 12px; border: 1px solid var(--border);
+  padding: 20px 16px; box-shadow: 0 1px 4px rgba(15,23,42,0.05); text-align: center;
+}
+.ba-kpi-value { font-size: 26px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ba-kpi-label { font-size: 13px; color: #64748b; margin-top: 4px; font-weight: 500; }
+
+/* ── Section dividers ── */
+.ba-section-divider {
+  margin: 24px 0 16px;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  border-left: 4px solid var(--brand);
+}
+.ba-section-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #1e3a8a;
+  letter-spacing: 0.3px;
+}
+.ba-section-subtitle {
+  font-size: 14px;
+  color: #475569;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+/* ── Cards & grid ── */
+.ba-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.ba-card {
+  background: #fff; border-radius: 12px; border: 1px solid var(--border);
+  padding: 18px; box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+}
+.ba-card-wide { grid-column: 1 / -1; }
+
+.ba-card-title {
+  font-size: 14px; font-weight: 700; color: #334155;
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;
+}
+.ba-card-header {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 14px;
+  flex-wrap: wrap; gap: 8px;
+}
+
+/* ── Toggle buttons ── */
+.ba-toggle-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.ba-toggle {
+  padding: 7px 14px; font-size: 13px; font-weight: 600;
+  border-radius: 6px; border: 1px solid #e2e8f0;
+  background: #f8fafc; color: #475569; cursor: pointer;
+  transition: background 0.15s;
+}
+.ba-toggle.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+.ba-toggle:not(.active):hover { background: #e8edf5; }
+
+/* ── Tables ── */
+.ba-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ba-table th {
+  background: #BDD7EE; padding: 10px 12px;
+  text-align: center; font-weight: 700; color: #0f172a;
+  font-size: 13px; border: 1px solid #c8d8e8; white-space: nowrap;
+}
+.ba-table td {
+  padding: 10px 12px; text-align: center;
+  border: 1px solid #e2e8f0; color: #1e293b;
+  font-size: 13px;
+}
+.ba-table tbody tr:hover td { background: #f8fafc; }
+
+/* ── Mobile (≤ 768px) ── */
+@media (max-width: 768px) {
+  .ba-grid { grid-template-columns: 1fr; }
+  .ba-heading { font-size: 17px; }
+  .ba-subheading { font-size: 13px; }
+  .ba-kpi-value { font-size: 20px; }
+  .ba-kpi-label { font-size: 12px; }
+  .ba-section-title { font-size: 15px; }
+  .ba-section-subtitle { font-size: 13px; }
+  .ba-card { padding: 14px; }
+}
+
+/* ── Small mobile (≤ 480px) ── */
+@media (max-width: 480px) {
+  .ba-table th, .ba-table td { padding: 7px 8px; font-size: 12px; }
+  .ba-toggle { padding: 6px 10px; font-size: 12px; }
+  .ba-kpi-value { font-size: 18px; }
+}

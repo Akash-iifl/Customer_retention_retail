@@ -1,0 +1,125 @@
+.splash-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0f172a 100%);
+  animation: splashFadeIn 0.4s ease both;
+}
+
+.splash-shell.splash-out {
+  animation: splashFadeOut 0.5s ease forwards;
+}
+
+/* ── Content block ── */
+.splash-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  text-align: center;
+}
+
+/* ── Brand name ── */
+.splash-brand {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #E8722B;
+  opacity: 0;
+  animation: splashSlideUp 0.55s ease forwards;
+  animation-delay: 0.15s;
+  margin-bottom: 6px;
+}
+
+.splash-presents {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: #64748b;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: splashSlideUp 0.45s ease forwards;
+  animation-delay: 0.28s;
+  margin-bottom: 28px;
+}
+
+/* ── Main title ── */
+.splash-title {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.splash-word {
+  display: inline-block;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  opacity: 0;
+  animation: splashWordIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ── Tagline ── */
+.splash-tagline {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  opacity: 0;
+  animation: splashSlideUp 0.5s ease forwards;
+  animation-delay: 1.3s;
+  margin-bottom: 40px;
+}
+
+/* ── Progress bar ── */
+.splash-bar-track {
+  width: 200px;
+  height: 2px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  opacity: 0;
+  animation: splashSlideUp 0.3s ease forwards;
+  animation-delay: 1.5s;
+}
+
+.splash-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #E8722B, #f0a868);
+  border-radius: 2px;
+  animation: splashProgress 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation-delay: 1.5s;
+}
+
+/* ── Keyframes ── */
+@keyframes splashFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes splashFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes splashSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes splashWordIn {
+  from { opacity: 0; transform: translateY(28px); filter: blur(4px); }
+  to   { opacity: 1; transform: translateY(0);   filter: blur(0); }
+}
+
+@keyframes splashProgress {
+  from { width: 0%; }
+  to   { width: 100%; }
+}

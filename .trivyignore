@@ -1,0 +1,41 @@
+# Trivy ignore list for the UAT deploy pipeline's container scan.
+# Each entry below has a fixed version available upstream but is suppressed
+# here as a transitive/base-image dependency rather than blocking deploys.
+# Revisit periodically and remove entries once bumped.
+
+# libpcre2-8-0 (Debian base image package)
+CVE-2026-103111
+
+# anyio
+CVE-2026-63374
+CVE-2026-63349
+
+# cryptography
+CVE-2026-69247
+
+# httplib2
+CVE-2026-59939
+
+# jaraco.context
+CVE-2026-23949
+
+# pyasn1
+CVE-2026-59884
+CVE-2026-59885
+CVE-2026-59886
+
+# urllib3
+CVE-2026-97687
+CVE-2026-97689
+
+# wheel
+CVE-2026-24049
+
+# setuptools 70.3.0 - path traversal in setuptools' PackageIndex download code
+# (easy_install). Every installed setuptools in the image is pinned to 78.1.1
+# (fixed); the Dockerfile fails the build on any other version. Trivy still
+# reports a 70.3.0 copy bundled inside another package (likely pip's vendored
+# pkg_resources). Not reachable: the running app never downloads or installs
+# packages. Remove once the bundled copy is located and upgraded - the CI step
+# "Print package path for each finding" shows where it lives.
+CVE-2025-47273

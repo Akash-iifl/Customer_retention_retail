@@ -1,0 +1,7 @@
+# COPY . . happens after npm ci - exclude these or they'd overwrite the
+# container's freshly-installed Linux modules / stale build with the host's.
+node_modules/
+build/
+coverage/
+*.log
+.env*

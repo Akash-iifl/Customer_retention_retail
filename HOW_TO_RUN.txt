@@ -1,0 +1,105 @@
+================================================================
+  CUSTOMER RETENTION DASHBOARD — HOW TO RUN
+================================================================
+
+You need: Docker Desktop, plus these local files (never committed):
+  .env          copy .env.example and fill in
+  config.toml   [files] retail_preapproved (+ optional
+                retail_disbursement_fallback) for the current cycle
+  Data_files\   Preapproved.xlsx (and Daily_Disbursement.xlsx fallback)
+  certs\        cert.pem + key.pem (*.iiflsamasta.com)
+
+
+================================================================
+  OPTION A (recommended): DOCKER — one command
+================================================================
+
+  PowerShell, from the project root:
+
+    $env:COMPOSE_REDIS_HOST = "redis"
+    docker compose --profile redis up -d --build
+
+  Open https://localhost:8000
+
+  This starts three containers: app (FastAPI), frontend (nginx) and
+  redis. No Python venv, Node install or Windows Redis needed.
+
+  Useful:
+    docker compose logs -f app        follow backend logs
+    docker compose restart app        pick up a code change (rebuilds the
+                                      retail base, ~1 min)
+    docker compose --profile redis down    stop everything
+
+  On the UAT/PROD servers the workflows run plain `docker compose up`
+  (no profile), which uses the server's existing Redis instead.
+
+
+================================================================
+  OPTION B: RUN LOCALLY WITHOUT DOCKER
+================================================================
+
+--- Redis ---
+    docker run -d --name retention_redis -p 6379:6379 redis:7-alpine
+
+--- Backend ---
+    venv\Scripts\activate
+    pip install -r requirements.txt
+    uvicorn main:app --port 9005
+
+  Do NOT use a bare `--reload`. It watches the whole project tree
+  (including 40,000+ files in node_modules) and every restart
+  rebuilds the retail base. If you really need auto-reload, limit
+  it to the source folders:
+
+    uvicorn main:app --port 9005 --reload --reload-dir core --reload-dir services --reload-dir routes
+
+--- Frontend ---
+    cd retention-dashboard
+    npm install
+    npm start
+
+
+================================================================
+  LOGIN (DEV ONLY)
+================================================================
+
+  With DEV_AUTH=true in .env:
+    GET /auth/dev-login?email=you@example.com&name=Your+Name
+  Copy access_token, then in the browser console:
+    localStorage.setItem('auth_token', '<token>'); location.reload()
+
+  WARNING: DEV_AUTH=true also disables JWT checks on every API route
+  (middleware.py). Never set it on UAT/PROD - the prod deploy workflow
+  refuses to deploy if it is set.
+
+
+================================================================
+  UPDATING THE DATA FILES (ADMIN MODE)
+================================================================
+
+  Set ADMIN_PASSWORD in .env and restart the backend. Then on the
+  dashboard: "Switch to Admin" -> Data Upload tab.
+
+    1. Choose each new file. It is validated; a rejected file does
+       not change anything.
+    2. Click "Publish and refresh data" once. The dashboard keeps
+       showing the old data until the refresh finishes.
+
+  Files are saved under the names in config.toml [files], so the
+  paths never need editing. The replaced files are kept (one copy
+  each) in manual_data\_backup\.
+
+  Disbursements need no upload: the backend reads them from
+  [PerdixMIS_AutoReports].[Enc].[Daily_Disbursement] every 15 min.
+
+
+================================================================
+  COMMON ERRORS
+================================================================
+
+  "Connection refused" on Redis   -> Redis isn't running (see above).
+  Filters show empty              -> stale token:
+      localStorage.removeItem('filterStates');
+      localStorage.removeItem('filterBranchMap'); location.reload()
+  pip SSL verify failed (Zscaler) -> pip install --trusted-host pypi.org
+      --trusted-host files.pythonhosted.org -r requirements.txt
