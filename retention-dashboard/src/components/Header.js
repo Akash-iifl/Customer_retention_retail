@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import './Header.css';
-import { USE_MOCK, MOCK_MONTH_LABEL } from '../mock/config';
+import { DATA_META } from '../mock/mockData';
 
 function Header({ onLogout, dataTimestamp, isAdmin, onAdminToggle }) {
-  const monthYear = USE_MOCK
-    ? MOCK_MONTH_LABEL
-    : new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  // The month the disbursement data covers, not today's month.
+  const asOf = new Date(`${DATA_META?.disbursement_to || ''}T00:00:00`);
+  const monthYear = (Number.isNaN(asOf.getTime()) ? new Date() : asOf)
+    .toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const [refreshing, setRefreshing] = useState(false);
   const [refreshMsg, setRefreshMsg] = useState('');
 

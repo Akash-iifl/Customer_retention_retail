@@ -38,7 +38,9 @@
 .tree-branches { display: flex; width: 100%; gap: 20px; flex-wrap: wrap; justify-content: center; }
 .tree-branch { flex: 1 1 45%; min-width: min(420px, 100%); display: flex; flex-direction: column; align-items: center; }
 .np-tile-wrap { position: relative; width: clamp(160px, 18vw, 200px); }
-.mid-tile-wrap { width: 100%; max-width: clamp(160px, 18vw, 200px); }
+.mid-tile-wrap { width: 100%; max-width: clamp(170px, 19vw, 230px); }
+.mid-tile-wrap--action { max-width: clamp(140px, 14vw, 200px); }
+.tree-col-pair--action { gap: 6px; }
 .tree-col-pair { display: flex; gap: 12px; width: 100%; }
 .tree-col { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
 
@@ -61,8 +63,11 @@
 
 .tree-tile--root { border-color: #111827; border-top-color: var(--brand); background: #111827; box-shadow: 0 8px 22px rgba(15,23,42,0.28); }
 .tree-tile--root .tile-label { color: #cbd5e1; }
-.tree-tile--root .tile-value { color: #ffffff; font-size: 26px; }
+.tree-tile--root .tile-value { color: #ffffff; font-size: 32px; }
 .tree-tile--root .tile-sub   { color: #93c5fd; font-weight: 700; }
+/* UBL / SBL product tiles: a step below the dark root tile */
+.tree-tile--root-sub { border-color: #1e3a8a; border-top-color: var(--brand); background: #eef4fb; }
+.tree-tile--root-sub .tile-value { color: #1e3a8a; font-size: 28px; }
 
 .tree-tile--navy    { border-color: #1e293b; }
 .tree-tile--navy    .tile-value { color: var(--c-navy); }
@@ -84,9 +89,9 @@
 .tree-tile--teal { border-color: #0ea5e9; }
 .tree-tile--teal .tile-value { color: #0284c7; }
 
-.tile-label { font-size: 10.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
-.tile-value { font-size: 22px; font-weight: 800; color: #0f172a; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.tile-sub { font-size: 11px; color: var(--text-secondary); margin-top: 6px; font-weight: 500; }
+.tile-label { font-size: 13px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+.tile-value { font-size: 26px; font-weight: 800; color: #0f172a; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile-sub { font-size: 13px; color: var(--text-secondary); margin-top: 6px; font-weight: 500; }
 
 /* Leaf row — 5 side by side, alternating up/down. Each is reached by its own
    straight line in ActionedToLeavesFan's SVG (rendered just above this row at
@@ -130,37 +135,14 @@
 .leaf-tile--amber  { border-top: 3px solid #f59e0b; }
 .leaf-tile--slate  { border-top: 3px solid #64748b; }
 .leaf-tile--purple { border-top: 3px solid #8b5cf6; }
-.leaf-label { font-size: 10px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 3px; }
-.leaf-value { font-size: 16px; font-weight: 800; color: #0f172a; }
-.leaf-sub   { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.leaf-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 3px; }
+.leaf-value { font-size: 21px; font-weight: 800; color: #0f172a; }
+.leaf-sub   { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
 /* Actioned / Not Actioned intermediate row */
 .actioned-row { display: flex; gap: 8px; width: 100%; }
 .actioned-half { flex: 1; min-width: 0; }
 
-/* Rejection side branch */
-.rej-side-branch {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  z-index: 10;
-}
-.rej-side-branch--left { right: 100%; }
-.rej-connector-line { width: 26px; height: 0; border-top: 1.5px dashed #cbd5e1; flex-shrink: 0; }
-.rej-card {
-  background: #fff; border: 1.5px dashed #cbd5e1;
-  border-radius: 10px; padding: 10px 14px; text-align: center;
-  cursor: pointer; min-width: 170px;
-  transition: all 0.15s;
-}
-.rej-card:hover { border-color: var(--brand); box-shadow: var(--shadow-md); }
-.rej-card-kicker { font-size: 10px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
-.rej-card-title  { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 2px; }
-.rej-card-sub    { font-size: 11px; color: var(--text-muted); }
-.rej-list-wrap { display: flex; flex-direction: column; gap: 10px; }
-.rej-empty { padding: 12px; font-size: 13px; color: #94a3b8; }
 .rej-list { display: flex; flex-direction: column; }
 .rej-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 4px; border-bottom: 1px solid #f1f5f9; }
 .rej-body { flex: 1; min-width: 0; }
@@ -235,7 +217,7 @@
   .modal-divider { display: none; }
   .rej-side-branch { display: none; }
   .bracket-labels { display: none; }
-  .tile-value { font-size: 18px; }
+  .tile-value { font-size: 21px; }
 }
 
 /* ── Mobile (≤ 600px) ── */
@@ -247,7 +229,7 @@
   .leaf-row-bottom { gap: 4px; }
   .leaf-row-bottom { width: 66.6667%; margin-top: 0; }
   .leaf-tile { min-height: 70px; padding: 8px 5px; }
-  .leaf-value { font-size: 14px; }
-  .tile-value { font-size: 16px; }
+  .leaf-value { font-size: 17px; }
+  .tile-value { font-size: 19px; }
   .tree-tile { padding: 10px 8px; }
 }

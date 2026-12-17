@@ -16,51 +16,12 @@
 .chart-placeholder-label { font-size: 14px; font-weight: 700; color: #475569; }
 .chart-placeholder-note  { font-size: 12px; color: var(--text-muted); text-align: center; }
 
-/* Customer base deep dive */
-.acb-wrap {
-  display: flex; gap: 20px; flex-wrap: wrap; align-items: stretch;
-}
-.acb-hero {
-  flex: 1 1 260px;
-  background: linear-gradient(135deg, #eff6ff, #f0fdf4);
-  border: 1px solid #bfdbfe;
-  border-radius: 14px;
-  padding: 24px;
-}
-.acb-kicker { font-size: 11px; font-weight: 700; color: #3b82f6; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-.acb-big-num { font-size: 42px; font-weight: 900; color: #0f172a; line-height: 1; }
-.acb-sub { font-size: 13px; color: #475569; margin-top: 8px; line-height: 1.6; }
-.acb-right { flex: 0 0 260px; display: flex; flex-direction: column; gap: 10px; }
-.acb-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.acb-mini {
-  background: #fff; border: 1px solid var(--border);
-  border-radius: 10px; padding: 16px; text-align: center;
-}
-.acb-mini-label { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; }
-.acb-mini-value { font-size: 24px; font-weight: 800; color: #0f172a; margin-top: 4px; }
-.acb-caption { font-size: 11px; color: #94a3b8; text-align: center; }
-
-/* ── Tablet (≤ 1024px) ── */
-@media (max-width: 1024px) {
-  .acb-big-num { font-size: 34px; }
-  .acb-mini-value { font-size: 20px; }
-}
 
 /* ── Mobile (≤ 768px) ── */
 @media (max-width: 768px) {
   .chart-grid { grid-template-columns: 1fr; gap: 14px; }
-  .acb-right { flex: 1 1 100%; }
-  .acb-big-num { font-size: 28px; }
-  .acb-hero { padding: 16px; }
   .section-title { font-size: 16px; }
   .divider { margin: 16px 0; }
-}
-
-/* ── Small mobile (≤ 480px) ── */
-@media (max-width: 480px) {
-  .acb-mini-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .acb-mini { padding: 10px 8px; }
-  .acb-mini-value { font-size: 18px; }
 }
 
 /* ── Strategic Overview: action buttons ── */
@@ -101,9 +62,6 @@
 .split-legend-value { font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; }
 .split-legend-pct { width: 52px; text-align: right; color: #94a3b8; font-variant-numeric: tabular-nums; }
 
-/* Customer base hero, design palette */
-.acb-hero { background: linear-gradient(135deg, #f8fafc, #eef3f9); border-color: var(--border); }
-.acb-kicker { color: var(--brand); }
 
 @media (max-width: 900px) {
   .split-card-grid { grid-template-columns: 1fr; }

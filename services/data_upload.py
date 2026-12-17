@@ -36,7 +36,7 @@ MIN_ID_OVERLAP = 0.30
 
 # The columns services/retail_base.py reads - a file missing any of them would
 # fail the refresh, so it is rejected at upload instead.
-from services.retail_base import _PRE_COLS as _RETAIL_PRE_COLUMNS, _DISB_COLS as _RETAIL_DISB_COLUMNS
+from services.retail_base import _PRE_COLS as _RETAIL_PRE_COLUMNS, _UBL_COLS as _RETAIL_UBL_COLUMNS
 
 
 @dataclass(frozen=True)
@@ -50,10 +50,10 @@ class Slot:
 
 
 SLOTS = (
-    Slot("retail_preapproved", "Retail pre-approved list", ("retail_preapproved",),
-         tuple(_RETAIL_PRE_COLUMNS), "ClientID"),
-    Slot("retail_disbursement_fallback", "Daily disbursement export (fallback when the DB is down)",
-         ("retail_disbursement_fallback",), tuple(_RETAIL_DISB_COLUMNS), "ClientID"),
+    Slot("retail_preapproved", "SBL pre-approved list", ("retail_preapproved",),
+         tuple(_RETAIL_PRE_COLUMNS), "AccountID"),
+    Slot("retail_ubl_preapproved", "UBL pre-approved business file (sheet Overall)", ("retail_ubl_preapproved",),
+         tuple(_RETAIL_UBL_COLUMNS), "Loan id", sheet="Overall"),
 )
 
 

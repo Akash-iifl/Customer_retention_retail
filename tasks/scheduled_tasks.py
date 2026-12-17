@@ -24,7 +24,7 @@ if HAS_CELERY and celery_app:
         """
         Scheduled Task: every 15 minutes.
         Retail pre-approved file x Daily_Disbursement -> per-branch counts in
-        Redis (`retail_base`), served by GET /api/retail-base.
+        Redis (`retail_base_v4`), served by GET /api/retail-base.
         """
         from services.retail_base import refresh_retail_base
 

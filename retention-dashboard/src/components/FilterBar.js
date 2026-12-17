@@ -60,22 +60,13 @@ function MultiSelect({ items, selected, onChange, disabled, allLabel, noun }) {
 
 export default function FilterBar({ filters, setFilters }) {
   const [states, setStates]               = useState(() => loadCache('filterStates') || []);
-  const [zonalHeads, setZonalHeads]        = useState(() => loadCache('filterZonalHeads') || []);
   const [allBranchesMap, setAllBranchesMap] = useState(() => loadCache('filterBranchMap') || {});
-  // Branches under a given zonal head, ignoring state — {zonalHead: [branchId, ...]}.
-  // Fetched lazily (only once a zonal head is actually picked) and intersected with
-  // allBranchesMap client-side, rather than pre-fetched for every state x zonal-head
-  // combination like the plain state map is.
-  const [zhBranchesMap, setZhBranchesMap] = useState(() => loadCache('filterBranchMapZh') || {});
   const [loading, setLoading]             = useState(() => loadCache('filterStates') === null);
 
   const [pendingStates, setPendingStates] = useState(() =>
     Array.isArray(filters.state) ? filters.state : []
   );
   const [pendingBranch, setPendingBranch] = useState(filters.branchId || 'All Branches');
-  const [pendingZonalHeads, setPendingZonalHeads] = useState(() =>
-    filters.zonalHead ? filters.zonalHead.split(',').map(z => z.trim()).filter(Boolean) : []
-  );
 
   useEffect(() => {
     let cancelled = false;
@@ -89,11 +80,8 @@ export default function FilterBar({ filters, setFilters }) {
         .then(d => {
           if (cancelled || !d) return;
           const fresh = d.states || [];
-          const freshZh = d.zonalHeads || [];
           setStates(fresh);
-          setZonalHeads(freshZh);
           saveCache('filterStates', fresh);
-          saveCache('filterZonalHeads', freshZh);
           setLoading(false);
         })
         .catch(() => { if (!cancelled) setTimeout(poll, 3000); });
@@ -135,52 +123,13 @@ export default function FilterBar({ filters, setFilters }) {
     });
   }, [states]);
 
-  // Narrow the branch list to the selected zonal head(s). Fetched once per
-  // zonal head (not per state) since the backend already intersects across
-  // all states when `state` is omitted — cached in localStorage the same way
-  // as the per-state map so re-selecting a zonal head later is instant.
-  useEffect(() => {
-    if (!pendingZonalHeads.length) return;
-    const cached = loadCache('filterBranchMapZh') || {};
-    // An empty cached list is never a real answer (every zonal head manages
-    // hundreds of branches) - see BranchAnalysis.js's useZhBranchIds for the
-    // full reasoning (same pattern, kept in sync). Retrying it here makes any
-    // stale entry self-heal instead of requiring a manual localStorage clear.
-    const missing = pendingZonalHeads.filter(z => !(z in cached) || !cached[z].length);
-    if (!missing.length) {
-      setZhBranchesMap(cached);
-      return;
-    }
-    Promise.all(missing.map(z =>
-      apiFetch(`/api/filters?zonal_head=${encodeURIComponent(z)}`)
-        .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-        .then(d => ({ z, branches: (d && d.branches) || [], ok: true }))
-        // A failed fetch (503 mid-reload, network error) must NOT be cached as
-        // "this zonal head has zero branches" - see BranchAnalysis.js's
-        // useZhBranchIds for the full reasoning (same pattern, kept in sync).
-        .catch(() => ({ z, ok: false }))
-    )).then(results => {
-      const map = { ...cached };
-      results.forEach(({ z, branches, ok }) => { if (ok) map[z] = branches; });
-      setZhBranchesMap(map);
-      saveCache('filterBranchMapZh', map);
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingZonalHeads.join(',')]);
-
   const availBranches = (() => {
     const src = pendingStates.length
       ? pendingStates
       : Object.keys(allBranchesMap);
     const set = new Set();
     src.forEach(s => (allBranchesMap[s] || []).forEach(b => set.add(b)));
-    let result = [...set];
-    if (pendingZonalHeads.length) {
-      const zhSet = new Set();
-      pendingZonalHeads.forEach(z => (zhBranchesMap[z] || []).forEach(b => zhSet.add(b)));
-      result = result.filter(b => zhSet.has(b));
-    }
-    return result.sort((a, b) =>
+    return [...set].sort((a, b) =>
       !isNaN(a) && !isNaN(b) ? Number(a) - Number(b) : a.localeCompare(b)
     );
   })();
@@ -190,27 +139,18 @@ export default function FilterBar({ filters, setFilters }) {
       setPendingBranch('All Branches');
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingStates.join(','), pendingZonalHeads.join(',')]);
-
-  const currentZonalHeads = filters.zonalHead
-    ? filters.zonalHead.split(',').map(z => z.trim()).filter(Boolean)
-    : [];
+  }, [pendingStates.join(',')]);
 
   const hasChanges =
     JSON.stringify(pendingStates.slice().sort()) !==
     JSON.stringify((Array.isArray(filters.state) ? filters.state : []).slice().sort()) ||
-    pendingBranch !== (filters.branchId || 'All Branches') ||
-    JSON.stringify(pendingZonalHeads.slice().sort()) !== JSON.stringify(currentZonalHeads.slice().sort());
+    pendingBranch !== (filters.branchId || 'All Branches');
 
-  const handleApply = () => setFilters(f => ({
-    ...f, state: pendingStates, branchId: pendingBranch,
-    zonalHead: pendingZonalHeads.join(','),
-  }));
+  const handleApply = () => setFilters(f => ({ ...f, state: pendingStates, branchId: pendingBranch }));
   const handleReset = () => {
     setPendingStates([]);
     setPendingBranch('All Branches');
-    setPendingZonalHeads([]);
-    setFilters(f => ({ ...f, state: [], branchId: 'All Branches', zonalHead: '' }));
+    setFilters(f => ({ ...f, state: [], branchId: 'All Branches' }));
   };
 
   const activeChips = [
@@ -222,11 +162,6 @@ export default function FilterBar({ filters, setFilters }) {
     ...(pendingBranch !== 'All Branches'
       ? [{ key: 'b', label: `Branch: ${pendingBranch}`, remove: () => setPendingBranch('All Branches') }]
       : []),
-    ...pendingZonalHeads.map(z => ({
-      key: `zh-${z}`,
-      label: `Zonal Head: ${z}`,
-      remove: () => setPendingZonalHeads(pendingZonalHeads.filter(x => x !== z)),
-    })),
   ];
 
   return (
@@ -237,10 +172,7 @@ export default function FilterBar({ filters, setFilters }) {
           <MultiSelect
             items={states}
             selected={pendingStates}
-            onChange={(newStates) => {
-              setPendingStates(newStates);
-              if (newStates.length > 0) setPendingZonalHeads([]);
-            }}
+            onChange={setPendingStates}
             disabled={loading}
             allLabel="All States"
             noun="states"
@@ -259,24 +191,6 @@ export default function FilterBar({ filters, setFilters }) {
             {availBranches.map(b => <option key={b} value={b}>{b}</option>)}
           </select>
         </div>
-
-        {/* Zonal Head filter hidden from the UI - pendingZonalHeads/zonalHeads
-            plumbing below is left in place (dormant, harmless) so this can be
-            restored by un-commenting rather than rebuilding it. */}
-        {/* <div className="fb-group">
-          <span className="fb-label">ZONAL HEAD</span>
-          <MultiSelect
-            items={zonalHeads}
-            selected={pendingZonalHeads}
-            onChange={(newZH) => {
-              setPendingZonalHeads(newZH);
-              if (newZH.length > 0) setPendingStates([]);
-            }}
-            disabled={loading}
-            allLabel="All Zonal Heads"
-            noun="zonal heads"
-          />
-        </div> */}
 
         {/* Actions */}
         <div className="fb-actions">

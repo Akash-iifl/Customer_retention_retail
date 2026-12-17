@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { adminRequest, uploadDataFile } from '../admin';
 import './Admin.css';
-import { USE_MOCK } from '../mock/config';
 
 const POLL_MS = 5000;
 
@@ -97,6 +96,62 @@ function FileCard({ slot, upload, onChoose, onDiscard }) {
             </button>
           </div>
           <Messages kind="warn" items={pending.warnings} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Upload options whose columns and backend handling are not defined yet. A file
+// can be picked, but it stays in the browser: nothing is sent or published. To
+// connect one, add a Slot in services/data_upload.py (it then shows up as a
+// FileCard by itself) and delete its line here.
+const PLANNED_FILES = [
+  { id: 'omni', label: 'Omni Login' },
+  { id: 'diy', label: 'DIY Login' },
+  { id: 'ubl_login', label: 'UBL Login' },
+  { id: 'perdix_login', label: 'Perdix Login' },
+];
+
+function PlannedFileCard({ label }) {
+  const inputRef = useRef(null);
+  const [file, setFile] = useState(null);
+
+  return (
+    <div className="upload-card">
+      <div className="upload-card-head">
+        <div>
+          <div className="upload-name">{label}</div>
+          <div className="upload-meta">Not connected yet: required columns to be defined</div>
+        </div>
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".xlsx,.xls,.csv"
+          aria-label={label}
+          hidden
+          onChange={(e) => {
+            const chosen = e.target.files[0];
+            e.target.value = '';
+            if (chosen) setFile(chosen);
+          }}
+        />
+        <button className="admin-btn" onClick={() => inputRef.current.click()}>
+          Choose file
+        </button>
+      </div>
+
+      {file && (
+        <div className="upload-pending">
+          <div className="upload-pending-head">
+            <span>
+              Selected: <strong>{file.name}</strong> ({formatSize(file.size)}). Not uploaded,
+              because this option is not connected yet.
+            </span>
+            <button className="admin-btn secondary" onClick={() => setFile(null)}>
+              Remove
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -211,12 +266,6 @@ export default function DataUpload({ token, onSessionExpired }) {
         </div>
       </div>
 
-      {USE_MOCK && (
-        <div className="admin-alert info">
-          Uploads and publishing go to the real backend. The dashboard tabs are in mock mode, so
-          they keep showing sample numbers until mock mode is turned off (REACT_APP_USE_MOCK=false).
-        </div>
-      )}
       {offline && (
         <div className="admin-alert warn">
           The server is not responding (it can be busy during a refresh). Retrying… {offline}
@@ -245,6 +294,8 @@ export default function DataUpload({ token, onSessionExpired }) {
           onDiscard={handleDiscard}
         />
       ))}
+
+      {PLANNED_FILES.map((f) => <PlannedFileCard key={f.id} label={f.label} />)}
 
       <div className="upload-publish">
         <div>

@@ -103,15 +103,22 @@ USAGE_ANALYTICS_PASSWORD = os.getenv("USAGE_ANALYTICS_PASSWORD", "")
 
 # --- Retail base (services/retail_base.py, GET /api/retail-base) --------------
 _files = CFG.get("files", {})
-# The Retail pre-approved list (.xlsx/.csv with BranchID, BranchName, StateName,
-# ClientID, CurrentPrincipalOutstanding, Remarks, Final Remarks). Empty disables
-# the feed (the endpoint answers 503 and the dashboard keeps its bundled copy).
+# SBL pre-approved list (.xlsx/.csv with AccountID, BranchID, BranchName,
+# StateName, ClientID, CurrentPrincipalOutstanding, Remarks, Final Remarks).
+# Empty disables the feed (the endpoint answers 503 and the dashboard keeps its
+# bundled copy).
 RETAIL_PREAPPROVED_PATH = _files.get("retail_preapproved", "")
+# UBL business file (.xlsx): every loan on its "Overall" sheet is pre-approved.
+# Empty means the base is SBL only.
+RETAIL_UBL_PATH = _files.get("retail_ubl_preapproved", "")
 # Optional Excel/CSV export of the disbursement table, used only when the DB is
 # unreachable. Empty means a DB failure keeps serving the last good result.
 RETAIL_DISBURSEMENT_FALLBACK_PATH = _files.get("retail_disbursement_fallback", "")
-# Table owned by Perdix MIS, not this repo, so its name is a setting.
+# Tables owned by Perdix MIS, not this repo, so their names are settings.
 RETAIL_DISB_TABLE = os.getenv("RETAIL_DISB_TABLE", "[PerdixMIS_AutoReports].[Enc].[Daily_Disbursement]")
+# Retail loan applications: a loan whose account (SBL AccountID / UBL Loan id)
+# appears in its account_number column has logged in (applied).
+RETAIL_PIPELINE_TABLE = os.getenv("RETAIL_PIPELINE_TABLE", "[PerdixMIS_AutoReports].[dbo].[loan_pipeline_1]")
 # A request finding the cached base older than this triggers a background
 # rebuild (the stale copy is served meanwhile). Celery Beat also refreshes it.
 RETAIL_BASE_MAX_AGE_SECONDS = int(os.getenv("RETAIL_BASE_MAX_AGE_SECONDS", "900"))

@@ -30,7 +30,7 @@ redis_client = redis_lib.Redis(
 )
 
 # Keys this backend writes.
-REDIS_KEYS = {"retail_base"}
+REDIS_KEYS = {"retail_base_v4"}
 
 
 # --- Redis helpers -----------------------------------------------------------

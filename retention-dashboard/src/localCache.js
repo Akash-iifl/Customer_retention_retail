@@ -1,8 +1,6 @@
-import { USE_MOCK } from './mock/config';
-
-// Mock data gets its own namespace so it never mixes with cached live data.
-// v2: mock rebuilt on the real pre-approved base - v1 entries are the old sample.
-const PREFIX = USE_MOCK ? 'crd_mock_v2_' : 'crd_v2_';
+// v7: disbursement rules changed, amounts added - older entries
+// hold different figures, so they must not be read back.
+const PREFIX = 'crd_v7_';
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 export function saveCache(key, data) {

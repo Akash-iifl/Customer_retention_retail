@@ -4,13 +4,11 @@ import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { handleAuthCallback, authHeaders, getToken, clearToken } from './auth';
-import { USE_MOCK } from './mock/config';
 import { installMockApi } from './mock/mockApi';
 
-// Mock mode (default): every /api/* call is answered in the browser from
-// src/mock/ - the backend is never contacted. REACT_APP_USE_MOCK=false to
-// switch back to the real API.
-if (USE_MOCK) installMockApi();
+// Every /api/* view is aggregated in the browser from the live retail base
+// (GET /api/retail-base) - see src/mock/mockApi.js.
+installMockApi();
 
 // Capture the SAML callback token (?token=...) BEFORE React mounts, so the app
 // boots already authenticated.

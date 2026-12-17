@@ -6,4 +6,6 @@
 # with [PerdixMIS_AutoReports].[Enc].[Daily_Disbursement]. The fallback file is
 # used only if that table can't be reached.
 retail_preapproved = "D:/Retail_Dashboard/Retail_Data/Preapproved.xlsx"
+# UBL: every loan on the "Overall" sheet is pre-approved.
+retail_ubl_preapproved = "D:/Retail_Dashboard/Retail_Data/Preapproved_Dec26_Business file (1).xlsx"
 retail_disbursement_fallback = "D:/Retail_Dashboard/Retail_Data/Daily_Disbursement.xlsx"

@@ -55,18 +55,10 @@ function App() {
     setShowAdminLogin(true);
   }, [exitAdmin]);
   const [filters, setFilters] = useState({
-    lob: 'MFI (Microfinance)',
-    metric: 'Number of Customers',
-    zone: 'All Zones',
     state: [],
     branchId: 'All Branches',
-    zonalHead: '',
-    division: 'All Divisions',
-    area: 'All Areas',
-    dateFrom: '2025-01-01',
-    dateTo: new Date().toISOString().slice(0, 10),
   });
-  const { data, loading, filtering, error, misData, misLoading, misError, dataTimestamp, prevMonthDisbursement } = useApiData(filters, loggedIn);
+  const { data, loading, filtering, error, misData, misLoading, misError, dataTimestamp } = useApiData(filters, loggedIn);
 
   // Heartbeat for the Usage Analytics tab — only while logged in and the tab
   // is actually visible, so stayback time reflects focus time, not a
@@ -99,16 +91,9 @@ function App() {
 
   const renderTabContent = () => {
     if (onAdminTab) return <DataUpload token={adminToken} onSessionExpired={handleAdminExpired} />;
-    if (activeTab === 0) return <Tab1 data={data} loading={loading} error={error} filters={filters} prevMonthDisbursement={prevMonthDisbursement} />;
-    // Retention Strategies is out of TABS for now (not in the Retail design):
-    // <RetentionStrategies disb={rawDisb} rej={rawRej} summary={data} loading={loading} gnaniFunnel={gnaniFunnel} distaFunnel={distaFunnel} />
+    if (activeTab === 0) return <Tab1 data={data} loading={loading} error={error} filters={filters} />;
     if (activeTab === 1) return <MisReport data={misData} loading={misLoading} error={misError} filters={filters} summary={data} />;
-    if (activeTab === 2) return (
-      <BranchAnalysis
-        selectedStates={filters.state}
-        selectedZonalHeads={filters.zonalHead ? filters.zonalHead.split(',').map(z => z.trim()).filter(Boolean) : []}
-      />
-    );
+    if (activeTab === 2) return <BranchAnalysis selectedStates={filters.state} />;
     if (activeTab === 3) return <PreapprovedFunnelTrend />;
     return null;
   };
